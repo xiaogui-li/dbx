@@ -46,7 +46,7 @@ ${StrRep}
 ; SELF_BUILD_NUMBER 一致（由 scripts/check-self-build-version.mjs 校验）。
 ; @author xiaogui
 ; @since 2026-11-26 14:32:20
-!define SELF_BUILD_NUMBER "7"
+!define SELF_BUILD_NUMBER "8"
 !define SELF_DISPLAY_VERSION "${VERSION}.${SELF_BUILD_NUMBER}"
 !define HOMEPAGE "{{homepage}}"
 !define INSTALLMODE "{{install_mode}}"
@@ -277,7 +277,15 @@ Function PageReinstall
   ${If} $WixMode = 1
     ReadRegStr $R0 HKLM "$R6" "DisplayVersion"
   ${Else}
+    ; Only substitute a promoted display version. Older installers can
+    ; leave a stale DBXBuildVersion behind when installed over a newer one.
     ReadRegStr $R0 SHCTX "${UNINSTKEY}" "DisplayVersion"
+    ReadRegStr $R1 SHCTX "${UNINSTKEY}" "DBXBuildVersion"
+    StrLen $R2 "$R0-beta."
+    StrCpy $R2 $R1 $R2
+    ${If} $R2 == "$R0-beta."
+      StrCpy $R0 $R1
+    ${EndIf}
   ${EndIf}
   ${IfThen} $R0 == "" ${|} StrCpy $R4 "$(unknown)" ${|}
 
@@ -1076,8 +1084,10 @@ Section Install
   WriteRegStr SHCTX "${UNINSTKEY}" "DisplayIcon" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\""
   ; 写入含自建构建号的四段版本，供下次安装做同版本/升级/降级判断。
   ; @author xiaogui
-  ; @since 2026-11-26 09:23:07
+  ; @since 2026-12-17 09:43:02
   WriteRegStr SHCTX "${UNINSTKEY}" "DisplayVersion" "${SELF_DISPLAY_VERSION}"
+  ; 上游新增：单独记录上游三段版本，供诊断/兼容读取。
+  WriteRegStr SHCTX "${UNINSTKEY}" "DBXBuildVersion" "${VERSION}"
   WriteRegStr SHCTX "${UNINSTKEY}" "Publisher" "${MANUFACTURER}"
   WriteRegStr SHCTX "${UNINSTKEY}" "InstallLocation" "$\"$INSTDIR$\""
   WriteRegStr SHCTX "${UNINSTKEY}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""

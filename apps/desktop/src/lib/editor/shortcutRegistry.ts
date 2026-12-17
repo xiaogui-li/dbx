@@ -12,6 +12,7 @@ export type ShortcutActionId =
   | "formatSql"
   | "expandSelectStar"
   | "toggleLineComment"
+  | "toggleLineCommentAndAdvance"
   | "toggleBlockComment"
   | "saveSql"
   | "acceptCompletion"
@@ -69,6 +70,7 @@ export type ShortcutActionId =
   | "openSettings"
   | "closeTab"
   | "reopenClosedTab"
+  | "openRecentTables"
   | "closeOtherTabs"
   | "closeAllTabs"
   | "saveAllTabs"
@@ -99,6 +101,7 @@ export type ShortcutActionId =
   | "resetUiZoom"
   | "find"
   | "gotoLine"
+  | "goToLastEditLocation"
   | "replace"
   | "refreshData"
   | "toggleResultsPane"
@@ -268,6 +271,12 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     labelKey: "settings.shortcutToggleLineComment",
     scope: "editor",
     defaultShortcut: "Mod+/",
+  },
+  {
+    id: "toggleLineCommentAndAdvance",
+    labelKey: "settings.shortcutToggleLineCommentAndAdvance",
+    scope: "editor",
+    defaultShortcut: "",
   },
   {
     id: "toggleBlockComment",
@@ -600,6 +609,12 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     defaultShortcut: "Shift+Mod+T",
   },
   {
+    id: "openRecentTables",
+    labelKey: "tabs.recentTablesTitle",
+    scope: "global",
+    defaultShortcut: "",
+  },
+  {
     id: "closeOtherTabs",
     labelKey: "contextMenu.closeOtherTabs",
     scope: "global",
@@ -782,6 +797,16 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     labelKey: "settings.shortcutGotoLine",
     scope: "editor",
     defaultShortcut: gotoLineDefaultShortcut(),
+  },
+  {
+    // JetBrains `Ctrl+Shift+Backspace` / VS Code "Go to Last Edit Location".
+    // Free on every platform: CodeMirror's default keymap binds `Backspace`,
+    // `Mod-Backspace` (macOS: `Alt-Backspace`/`Mod-Backspace`) but not
+    // `Shift-Mod-Backspace`.
+    id: "goToLastEditLocation",
+    labelKey: "settings.shortcutGoToLastEditLocation",
+    scope: "editor",
+    defaultShortcut: "Shift+Mod+Backspace",
   },
   {
     id: "replace",
@@ -1061,6 +1086,36 @@ function resolveNormalizedShortcutEntry(settings: Partial<ShortcutSettings> | un
 
 export function normalizeShortcutSettings(settings?: Partial<ShortcutSettings>, platform = globalThis.navigator?.platform || ""): ShortcutSettings {
   return { ...resolveNormalizedShortcutEntry(settings, platform).result };
+}
+
+export type ShortcutPreset = "dbx" | "jetbrains" | "eclipse";
+
+export function shortcutSettingsForPreset(preset: ShortcutPreset, platform = globalThis.navigator?.platform || ""): ShortcutSettings {
+  if (preset === "jetbrains") {
+    const mac = isMacShortcutPlatform(platform);
+    return normalizeShortcutSettings(
+      {
+        formatSql: "Mod+Alt+L",
+        gotoLine: mac ? "Mod+L" : "Mod+G",
+        deleteLine: mac ? "Mod+Backspace" : "Mod+Y",
+        joinLines: mac ? "Ctrl+Shift+J" : "Mod+Shift+J",
+      },
+      platform,
+    );
+  }
+  if (preset === "eclipse") {
+    return normalizeShortcutSettings(
+      {
+        gotoLine: "Mod+L",
+        deleteLine: "Mod+D",
+        duplicateLine: "",
+        copyLineUp: "Mod+Alt+ArrowUp",
+        copyLineDown: "Mod+Alt+ArrowDown",
+      },
+      platform,
+    );
+  }
+  return normalizeShortcutSettings(undefined, platform);
 }
 
 /**
