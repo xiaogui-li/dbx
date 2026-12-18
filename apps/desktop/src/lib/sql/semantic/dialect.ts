@@ -215,6 +215,7 @@ export function sqlSemanticDialectFor(options: { databaseType?: DatabaseType; di
     case "gaussdb":
     case "highgo":
     case "uxdb":
+    case "oushudb":
       return SQL_SEMANTIC_DIALECTS.postgres;
     case "mysql":
       return SQL_SEMANTIC_DIALECTS.mysql;

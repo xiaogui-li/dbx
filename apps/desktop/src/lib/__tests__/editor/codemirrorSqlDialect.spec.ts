@@ -17,6 +17,20 @@ function nodeNameAt(dialect: langSql.SQLDialect, statement: string, word: string
 }
 
 describe("codemirrorSqlDialect", () => {
+  // OushuDB is a fork-only DatabaseType that speaks the PostgreSQL wire. The
+  // dialect-aware region folding (#15161) looks its policies up in four tables;
+  // a missing entry made identifierSpec undefined and threw during QueryEditor
+  // setup, leaving the editor blank and unresponsive. Keep the registration and
+  // the PostgreSQL dialect resolution locked down here.
+  it("builds a PostgreSQL dialect and region spec for oushudb without throwing", () => {
+    const dialect = createDbxCodeMirrorSqlDialect(langSql, "postgres", "oushudb");
+    expect(nodeNameAt(dialect, 'SELECT "name" FROM t', '"name"')).toBe("QuotedIdentifier");
+    expect(() => sqlRegionDialectSpec(dialect, "postgres", "oushudb")).not.toThrow();
+    const spec = sqlRegionDialectSpec(dialect, "postgres", "oushudb");
+    expect(spec.identifierQuotes).toBe('"');
+    expect(spec.regionEscapeStrings).toBe(true);
+  });
+
   it.each([
     ["oracle", "SELECT NVL(\"name\", 'n/a') FROM t", '"name"', "QuotedIdentifier"],
     ["mysql", "SELECT IFNULL(`name`, 'n/a') FROM t", "`name`", "QuotedIdentifier"],
