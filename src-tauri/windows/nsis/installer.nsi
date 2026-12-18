@@ -46,7 +46,7 @@ ${StrRep}
 ; SELF_BUILD_NUMBER 一致（由 scripts/check-self-build-version.mjs 校验）。
 ; @author xiaogui
 ; @since 2026-11-26 14:32:20
-!define SELF_BUILD_NUMBER "8"
+!define SELF_BUILD_NUMBER "9"
 !define SELF_DISPLAY_VERSION "${VERSION}.${SELF_BUILD_NUMBER}"
 !define HOMEPAGE "{{homepage}}"
 !define INSTALLMODE "{{install_mode}}"
